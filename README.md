@@ -4,7 +4,7 @@ Aplikasi web satu file (`index.html`) untuk berlatih menulis karakter Mandarin (
 
 - **Judul halaman:** `Menulis HSK — 3600 Kosakata`
 - **Tautan hub level:** [`https://inisl.github.io/Menulis-HSK/`](https://inisl.github.io/Menulis-HSK/)
-- **Struktur berkas:** 1 file HTML mandiri (`index.html`, 388.725 byte / ~389 KB, 366.627 karakter) dengan HTML, CSS kustom, Tailwind CSS terkompilasi inline, data kosakata inline, dan seluruh logika JavaScript.
+- **Struktur berkas:** 1 file HTML mandiri (`index.html`, 466.948 byte / ~467 KB, 443.877 karakter) dengan HTML, CSS kustom, Tailwind CSS terkompilasi inline, data kosakata inline, dan seluruh logika JavaScript.
 
 ---
 
@@ -77,7 +77,7 @@ Aplikasi web satu file (`index.html`) untuk berlatih menulis karakter Mandarin (
 
 ## Cakupan Dataset Kosakata (`HSK1_RAW` & `HSK_DE`)
 
-Data kosakata disematkan langsung di blok `<script>` pertama (`230.077` karakter) dengan format array:
+Data kosakata disematkan langsung di blok `<script>` pertama (`307.302` karakter) dengan format array:
 
 ```js
 [hanzi, pinyin, kelas_kata, english, indonesia]
@@ -92,7 +92,7 @@ Secara keseluruhan terdapat **3.600 entri kosakata** (`#1 爱` – `#3600 作出
 | **HSK 1** | `#1–#300` | 300 | `爱` (*ài*) | `做饭` (*zuòfàn*) | 248 | 0 | `n.` (115), `v.` (60), `pron.` (37), `adj.` (19), `num.` (18) |
 | **HSK 2** | `#301–#500` | 200 | `啊` (*a*) | `左边` (*zuǒbian*) | 200 | 2 | `n.` (78), `v.` (56), `adj.` (12), `adv.` (10), `part.` (5) |
 | **HSK 3** | `#501–#1000` | 500 | `阿姨` (*āyí*) | `作业` (*zuòyè*) | 480 | 7 | `n.` (221), `v.` (124), `adj.` (43), `adv.` (26), `mw.` (15) |
-| **HSK 4** | `#1001–#2000` | 1.000 | `啊` (*ā*) | `作者` (*zuòzhě*) | 803 | 9 | `n.` (386), `v.` (276), `adj.` (92), `adv.` (47), `v. / n.` (24) |
+| **HSK 4** | `#1001–#2000` | 1.000 | `啊` (*ā*) | `作者` (*zuòzhě*) | 803 | 8 | `n.` (386), `v.` (276), `adj.` (92), `adv.` (47), `v. / n.` (24) |
 | **HSK 5** | `#2001–#3600` | 1.600 | `哎` (*āi*) | `作出` (*zuòchū*) | 1.130 | 1.600 | `n.` (585), `v.` (529), `adj.` (156), `v. / n.` (66), `adv.` (46) |
 
 *Catatan:* tidak ada field arti bahasa Inggris maupun bahasa Indonesia yang kosong di seluruh 3.600 entri.
@@ -110,8 +110,18 @@ Contoh entri 4 karakter: `不好意思`, `十字路口`, `丰富多彩`, `各行
 
 ### Cakupan Terjemahan Bahasa Jerman (`HSK_DE`)
 
-- Objek `HSK_DE` berisi **300 entri** dengan kunci `"1"` hingga `"300"` (hanya mencakup **HSK 1**).
-- Untuk nomor `#301–#3600`, properti `de` pada objek kosakata bernilai string kosong (`""`).
+- Objek `HSK_DE` kini berisi **3.000 entri** dengan kunci `"1"` hingga `"3000"` (sebelumnya hanya 300 entri HSK 1).
+- Cakupan per level:
+
+| Level | Rentang Nomor | Entri Jerman | Cakupan |
+| :--- | :--- | ---: | :--- |
+| **HSK 1** | `#1–#300` | 300 / 300 | Penuh |
+| **HSK 2** | `#301–#500` | 200 / 200 | Penuh |
+| **HSK 3** | `#501–#1000` | 500 / 500 | Penuh |
+| **HSK 4** | `#1001–#2000` | 1.000 / 1.000 | Penuh |
+| **HSK 5** | `#2001–#3600` | 1.000 / 1.600 | Sebagian (`#2001–#3000`) |
+
+- Untuk nomor `#3001–#3600` (600 kata HSK 5), properti `de` bernilai string kosong (`""`) dan antarmuka bahasa Jerman otomatis memakai arti bahasa Inggris (`meaningOf`: `w.de || w.en`).
 
 ---
 
@@ -126,8 +136,8 @@ Contoh entri 4 karakter: `不好意思`, `十字路口`, `丰富多彩`, `各行
 - **Data Urutan Goresan (jsDelivr CDN):**
   - `https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/{char}.json` (diambil secara dinamis untuk setiap karakter Hanzi).
 - **JavaScript Inline:**
-  - Blok `<script>` ke-1 (`230.077` karakter): deklarasi `HSK1_RAW` dan `HSK_DE`.
-  - Blok `<script>` ke-2 (`88.535` karakter): seluruh logika aplikasi tanpa bundler maupun framework eksternal.
+  - Blok `<script>` ke-1 (`307.302` karakter): deklarasi `HSK1_RAW` dan `HSK_DE`.
+  - Blok `<script>` ke-2 (`88.540` karakter): seluruh logika aplikasi tanpa bundler maupun framework eksternal.
 
 ---
 
@@ -181,8 +191,8 @@ Aplikasi menyimpan seluruh state pengguna secara lokal di browser melalui `local
 
 ## Catatan Teknis & Keterbatasan Saat Ini
 
-- **Arti bahasa Indonesia HSK 5 belum diterjemahkan:** seluruh **1.600 entri HSK 5 (`#2001–#3600`)** sementara masih menggunakan teks bahasa Inggris pada kolom arti Indonesia (sejalan dengan catatan komentar di awal `HSK1_RAW`). Selain itu, beberapa entri HSK 2 (2 kata), HSK 3 (7 kata), dan HSK 4 (9 kata) memiliki teks Indonesia yang identik dengan bahasa Inggris.
-- **Terjemahan Jerman terbatas:** `HSK_DE` hanya tersedia untuk **HSK 1 (`#1–#300`)**.
+- **Arti bahasa Indonesia HSK 5 belum diterjemahkan:** seluruh **1.600 entri HSK 5 (`#2001–#3600`)** sementara masih menggunakan teks bahasa Inggris pada kolom arti Indonesia (sejalan dengan catatan komentar di awal `HSK1_RAW`). Selain itu, beberapa entri HSK 2 (2 kata), HSK 3 (7 kata), dan HSK 4 (8 kata) memiliki teks Indonesia yang identik dengan bahasa Inggris.
+- **Terjemahan Jerman belum penuh:** `HSK_DE` mencakup **HSK 1–4 (`#1–#2000`) dan sebagian HSK 5 (`#2001–#3000`)**. Sisa **600 kata HSK 5 (`#3001–#3600`)** masih tampil dengan arti bahasa Inggris di mode DE.
 - **Ketergantungan jaringan untuk aset eksternal:** meskipun data kata dan Tailwind CSS sudah inline, aplikasi tetap meminta Google Fonts dan JSON urutan goresan dari `cdn.jsdelivr.net`.
 - **Tidak ada sinkronisasi cloud/backend:** seluruh progres dan gambar tersimpan lokal di browser masing-masing perangkat (`SafeStorage` / `localStorage`), dan dapat diekspor sebagai `.csv` dari tab Sheet Rekap.
 - **Sisa tata letak fitur Kalimat (Sentences):** tab ketiga (**Kalimat / 275**) dan kartu ringkasan ketiganya telah dihapus dari markup aktif, namun kontainer `<nav>` masih memakai kelas `grid-cols-4` (3 tombol aktif) dan kartu ringkasan Beranda memakai `md:grid-cols-3` (2 kartu aktif).
