@@ -4,7 +4,7 @@ Aplikasi web satu file (`index.html`) untuk berlatih menulis karakter Mandarin (
 
 - **Judul halaman:** `Menulis HSK — 3600 Kosakata`
 - **Tautan hub level:** [`https://inisl.github.io/Menulis-HSK/`](https://inisl.github.io/Menulis-HSK/)
-- **Struktur berkas:** 1 file HTML mandiri (`index.html`, 466.948 byte / ~467 KB, 443.877 karakter) dengan HTML, CSS kustom, Tailwind CSS terkompilasi inline, data kosakata inline, dan seluruh logika JavaScript.
+- **Struktur berkas:** 1 file HTML mandiri (`index.html`, 484.750 byte / ~485 KB, 461.446 karakter) dengan HTML, CSS kustom, Tailwind CSS terkompilasi inline, data kosakata inline, dan seluruh logika JavaScript.
 
 ---
 
@@ -77,7 +77,7 @@ Aplikasi web satu file (`index.html`) untuk berlatih menulis karakter Mandarin (
 
 ## Cakupan Dataset Kosakata (`HSK1_RAW` & `HSK_DE`)
 
-Data kosakata disematkan langsung di blok `<script>` pertama (`307.302` karakter) dengan format array:
+Data kosakata disematkan langsung di blok `<script>` pertama (`324.896` karakter) dengan format array:
 
 ```js
 [hanzi, pinyin, kelas_kata, english, indonesia]
@@ -110,7 +110,7 @@ Contoh entri 4 karakter: `不好意思`, `十字路口`, `丰富多彩`, `各行
 
 ### Cakupan Terjemahan Bahasa Jerman (`HSK_DE`)
 
-- Objek `HSK_DE` kini berisi **3.000 entri** dengan kunci `"1"` hingga `"3000"` (sebelumnya hanya 300 entri HSK 1).
+- Objek `HSK_DE` berisi **3.600 entri** dengan kunci `"1"` hingga `"3600"`, yaitu **seluruh kosakata HSK 1–5** (awalnya hanya 300 entri HSK 1).
 - Cakupan per level:
 
 | Level | Rentang Nomor | Entri Jerman | Cakupan |
@@ -119,9 +119,9 @@ Contoh entri 4 karakter: `不好意思`, `十字路口`, `丰富多彩`, `各行
 | **HSK 2** | `#301–#500` | 200 / 200 | Penuh |
 | **HSK 3** | `#501–#1000` | 500 / 500 | Penuh |
 | **HSK 4** | `#1001–#2000` | 1.000 / 1.000 | Penuh |
-| **HSK 5** | `#2001–#3600` | 1.000 / 1.600 | Sebagian (`#2001–#3000`) |
+| **HSK 5** | `#2001–#3600` | 1.600 / 1.600 | Penuh |
 
-- Untuk nomor `#3001–#3600` (600 kata HSK 5), properti `de` bernilai string kosong (`""`) dan antarmuka bahasa Jerman otomatis memakai arti bahasa Inggris (`meaningOf`: `w.de || w.en`).
+- Seluruh 3.600 entri memiliki terjemahan Jerman, sehingga mode DE tidak lagi jatuh kembali ke arti bahasa Inggris (logika *fallback* `meaningOf`: `w.de || w.en` tetap ada sebagai pengaman).
 
 ---
 
@@ -136,7 +136,7 @@ Contoh entri 4 karakter: `不好意思`, `十字路口`, `丰富多彩`, `各行
 - **Data Urutan Goresan (jsDelivr CDN):**
   - `https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/{char}.json` (diambil secara dinamis untuk setiap karakter Hanzi).
 - **JavaScript Inline:**
-  - Blok `<script>` ke-1 (`307.302` karakter): deklarasi `HSK1_RAW` dan `HSK_DE`.
+  - Blok `<script>` ke-1 (`324.896` karakter): deklarasi `HSK1_RAW` dan `HSK_DE`.
   - Blok `<script>` ke-2 (`88.540` karakter): seluruh logika aplikasi tanpa bundler maupun framework eksternal.
 
 ---
@@ -192,7 +192,7 @@ Aplikasi menyimpan seluruh state pengguna secara lokal di browser melalui `local
 ## Catatan Teknis & Keterbatasan Saat Ini
 
 - **Arti bahasa Indonesia HSK 5 belum diterjemahkan:** seluruh **1.600 entri HSK 5 (`#2001–#3600`)** sementara masih menggunakan teks bahasa Inggris pada kolom arti Indonesia (sejalan dengan catatan komentar di awal `HSK1_RAW`). Selain itu, beberapa entri HSK 2 (2 kata), HSK 3 (7 kata), dan HSK 4 (8 kata) memiliki teks Indonesia yang identik dengan bahasa Inggris.
-- **Terjemahan Jerman belum penuh:** `HSK_DE` mencakup **HSK 1–4 (`#1–#2000`) dan sebagian HSK 5 (`#2001–#3000`)**. Sisa **600 kata HSK 5 (`#3001–#3600`)** masih tampil dengan arti bahasa Inggris di mode DE.
+- **Terjemahan Jerman lengkap (HSK 1–5):** `HSK_DE` mencakup seluruh `#1–#3600`. Terjemahan `#3001–#3600` (600 kata HSK 5 terakhir) ditulis berupa padanan ringkas yang mengikuti arti bahasa Inggris, sehingga sebaiknya dikoreksi bila ada nuansa yang kurang pas.
 - **Ketergantungan jaringan untuk aset eksternal:** meskipun data kata dan Tailwind CSS sudah inline, aplikasi tetap meminta Google Fonts dan JSON urutan goresan dari `cdn.jsdelivr.net`.
 - **Tidak ada sinkronisasi cloud/backend:** seluruh progres dan gambar tersimpan lokal di browser masing-masing perangkat (`SafeStorage` / `localStorage`), dan dapat diekspor sebagai `.csv` dari tab Sheet Rekap.
 - **Sisa tata letak fitur Kalimat (Sentences):** tab ketiga (**Kalimat / 275**) dan kartu ringkasan ketiganya telah dihapus dari markup aktif, namun kontainer `<nav>` masih memakai kelas `grid-cols-4` (3 tombol aktif) dan kartu ringkasan Beranda memakai `md:grid-cols-3` (2 kartu aktif).
