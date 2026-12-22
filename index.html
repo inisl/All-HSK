@@ -220,6 +220,10 @@
           <span>✍️</span><span id="navTextWrite">Menulis</span>
         </button>
         
+        <button id="nav-strokes" onclick="switchTab('strokes')" class="nav-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all">
+          <span>🖌️</span><span id="navTextStrokes">Goresan</span>
+        </button>
+        
         <button id="nav-recap" onclick="switchTab('recap')" class="nav-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all">
           <span>📊</span><span id="navTextRecap">Sheet Rekap</span>
         </button>
@@ -420,6 +424,41 @@
     
 
     <!-- ==================== TAB 4: SHEET REKAP / RECAP SHEET ==================== -->
+    <!-- ==================== TAB: GORESAN (mode Memory) ==================== -->
+    <section id="tab-strokes" class="hidden space-y-4">
+      <div class="theme-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2"><span>🖌️</span><span id="gsTitle">Goresan · Tulis dari Ingatan</span></h2>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="gsNavWord(-1)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border theme-subtle" aria-label="Kata sebelumnya">←</button>
+            <input id="gsJump" type="number" min="1" max="11000" value="1" onchange="gsJumpTo(this.value)" class="theme-input w-20 px-2 py-1.5 rounded-xl text-center text-xs sm:text-sm font-bold" aria-label="Nomor kata" />
+            <button type="button" onclick="gsNavWord(1)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border theme-subtle" aria-label="Kata berikutnya">→</button>
+            <button type="button" onclick="gsRandomWord()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border theme-subtle" aria-label="Acak">🎲</button>
+          </div>
+        </div>
+        <div id="gsWordInfo"></div>
+        <div id="gsCharTabs" class="flex flex-wrap gap-2"></div>
+
+        <div class="mx-auto w-full" style="max-width:min(720px,100%)">
+          <div id="gsStage" class="w-full aspect-square select-none" style="touch-action:none" onpointerdown="gsDown(event)" onpointermove="gsMove(event)" onpointerup="gsUp(event)" onpointercancel="gsUp(event)"></div>
+        </div>
+        <div id="gsCount" class="text-center text-sm font-extrabold text-emerald-600"></div>
+        <div id="gsHint" class="text-center text-xs" style="color:var(--text-muted)"></div>
+
+        <div id="gsActions" class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" id="gsBtnUndo" onclick="gsUndo()" class="px-4 py-2.5 rounded-xl text-sm font-bold border theme-subtle">Urungkan</button>
+          <button type="button" id="gsBtnClear" onclick="gsClear()" class="px-4 py-2.5 rounded-xl text-sm font-bold border theme-subtle">Hapus</button>
+          <button type="button" id="gsBtnCheck" onclick="gsCheck()" class="min-w-[96px] px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-extrabold">Cek</button>
+        </div>
+        <div id="gsRevealActions" style="display:none" class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" id="gsBtnRetry" onclick="gsRetry()" class="px-4 py-2.5 rounded-xl text-sm font-bold border theme-subtle">Coba lagi</button>
+          <button type="button" id="gsBtnPlay" onclick="gsTogglePlay()" class="px-4 py-2.5 rounded-xl text-sm font-bold border theme-subtle">Putar urutan goresan</button>
+          <button type="button" id="gsBtnNext" onclick="gsNavWord(1)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-extrabold">Kata berikutnya</button>
+        </div>
+        <div id="gsResult" class="text-center text-sm font-bold"></div>
+      </div>
+    </section>
+
     <section id="tab-recap" class="hidden space-y-4">
       <div class="theme-card rounded-2xl p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b" style="border-color: var(--border-color);">
@@ -13242,7 +13281,7 @@ const HSK1_RAW = [
        ========================================================================= */
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ["home", "write", "recap"].forEach(name => {
+      ["home", "write", "strokes", "recap"].forEach(name => {
         const sec = document.getElementById(`tab-${name}`);
         const btn = document.getElementById(`nav-${name}`);
         if (name === tabName) {
@@ -13262,7 +13301,10 @@ const HSK1_RAW = [
         setTimeout(setupCanvasResolution, 30);
       } else if (tabName === "recap") {
         renderRecapList();
+      } else if (tabName === "strokes") {
+        gsOpen();
       }
+      if (tabName !== "strokes" && typeof gsStop === "function") gsStop();
     }
 
     function setTheme(theme) {
@@ -13314,6 +13356,7 @@ const HSK1_RAW = [
       document.getElementById("navTextHome").textContent = t.navHome;
       document.getElementById("navTextWrite").textContent = t.navWrite;
       document.getElementById("navTextRecap").textContent = t.navRecap;
+      if (typeof gsApplyLabels === "function") gsApplyLabels();
 
       document.getElementById("lblOverallTitle").textContent = t.overallTitle;
       document.getElementById("lblVocabCardTitle").textContent = t.vocabCardTitle;
@@ -13477,6 +13520,272 @@ const HSK1_RAW = [
       selectWordByIndex(0);
       switchTab("home");
     });
+
+    /* =========================================================================
+       15. TAB GORESAN — latihan menulis dari ingatan (mode Memory saja), kanvas besar
+       ========================================================================= */
+    const GS = { idx: 0, chars: [], ci: 0, vec: null, vecs: {}, user: {}, score: {}, revealed: {}, drawing: null, pid: null,
+                 step: 0, part: 0, playing: false, raf: 0, gapUntil: 0, last: 0, speed: 1, anim: false, token: 0 };
+    const GS_INK = "var(--text-main)", GS_ACC = "var(--accent-emerald)";
+    // Sama dengan papan tab Menulis (huruf memakai 80% kotak) agar penilaian konsisten
+    const GS_TF = { tx: 102.4, ty: 860.16, sx: 0.8, sy: -0.8 };
+
+    function gsEl(id) { return document.getElementById(id); }
+
+    async function gsGetVector(ch) {
+      if (VECTOR_CACHE[ch]) return VECTOR_CACHE[ch];
+      try {
+        const res = await fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(ch)}.json`);
+        if (res.ok) {
+          const d = await res.json();
+          if (d && Array.isArray(d.strokes) && Array.isArray(d.medians)) {
+            return (VECTOR_CACHE[ch] = { isFallback: false, char: ch, strokes: d.strokes, medians: d.medians });
+          }
+        }
+      } catch (e) { /* offline: pakai vektor cadangan */ }
+      return (VECTOR_CACHE[ch] = buildFallbackVector(ch));
+    }
+
+    function gsLen(m) {
+      let L = 0;
+      for (let i = 1; i < m.length; i++) L += Math.hypot(m[i][0] - m[i - 1][0], m[i][1] - m[i - 1][1]);
+      return L || 1;
+    }
+
+    function gsOpen() {
+      GS.idx = Math.max(0, Math.min(HSK1_VOCAB.length - 1, state.currentWordIdx || 0));
+      gsApplyLabels();
+      gsLoadWord();
+    }
+
+    function gsApplyLabels() {
+      const set = (id, v) => { const e = gsEl(id); if (e) e.textContent = v; };
+      set("navTextStrokes", tr("Goresan", "Strokes", "Striche"));
+      set("gsTitle", tr("Goresan · Tulis dari Ingatan", "Strokes · Write from Memory", "Striche · Aus dem Gedächtnis"));
+      set("gsBtnCheck", tr("Cek", "Check", "Prüfen"));
+      set("gsBtnUndo", tr("Urungkan", "Undo", "Zurück"));
+      set("gsBtnClear", tr("Hapus", "Clear", "Löschen"));
+      set("gsBtnNext", tr("Kata berikutnya", "Next word", "Nächstes Wort"));
+      set("gsBtnPlay", GS.playing ? tr("Jeda", "Pause", "Pause") : tr("Putar urutan goresan", "Play stroke order", "Strichfolge abspielen"));
+      set("gsBtnRetry", tr("Coba lagi", "Try again", "Nochmal"));
+      set("gsHint", tr("Tulis hanzi dari arti & pinyin di atas, lalu tekan Cek.", "Write the hanzi from the meaning & pinyin above, then press Check.", "Schreibe das Hanzi nach Bedeutung & Pinyin oben, dann auf Prüfen tippen."));
+    }
+
+    function gsStop() {
+      GS.playing = false;
+      cancelAnimationFrame(GS.raf);
+      GS.part = 0;
+      const b = gsEl("gsBtnPlay");
+      if (b) b.textContent = tr("Putar urutan goresan", "Play stroke order", "Strichfolge abspielen");
+    }
+
+    function gsLoadWord() {
+      gsStop();
+      const w = HSK1_VOCAB[GS.idx];
+      GS.chars = extractHanziChars(w.hanzi);
+      GS.user = {}; GS.score = {}; GS.revealed = {}; GS.drawing = null;
+      GS.vecs = {};
+      gsEl("gsWordInfo").innerHTML =
+        `<div class="text-[11px] font-bold" style="color:var(--text-soft)">#${w.id} · HSK ${lvLabel(levelOf(w.id))} · ${formatPos(w.pos)}</div>` +
+        `<div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-0.5">${w.pinyin}</div>` +
+        `<div class="text-sm font-semibold mt-0.5">${meaningOf(w)}</div>` +
+        `<div class="text-xs mt-0.5" style="color:var(--text-muted)">${meaningAlt(w)}</div>`;
+      gsEl("gsJump").value = w.id;
+      gsEl("gsCharTabs").innerHTML = GS.chars.length > 1
+        ? GS.chars.map((c, i) => `<button type="button" onclick="gsSelectChar(${i})" id="gsChar${i}" class="px-4 py-1.5 rounded-xl text-sm font-extrabold border theme-subtle">${i + 1}</button>`).join("")
+        : "";
+      gsEl("gsResult").textContent = "";
+      gsSelectChar(0);
+    }
+
+    async function gsSelectChar(i) {
+      gsStop();
+      GS.ci = i; GS.anim = false;
+      GS.chars.forEach((_, k) => {
+        const b = gsEl("gsChar" + k);
+        if (!b) return;
+        b.style.background = k === i ? "#059669" : "";
+        b.style.color = k === i ? "#fff" : "";
+        b.textContent = (GS.score[k] != null ? "✓ " : "") + (k + 1);
+      });
+      const token = ++GS.token;
+      GS.vec = GS.vecs[GS.chars[i]] || null;
+      gsRender();
+      if (!GS.vec) {
+        const vec = await gsGetVector(GS.chars[i]);
+        if (token !== GS.token) return;
+        GS.vecs[GS.chars[i]] = vec; GS.vec = vec;
+      }
+      gsRender();
+    }
+
+    function gsGrid() {
+      return `<rect x="6" y="6" width="1012" height="1012" rx="28" fill="var(--canvas-bg)" stroke="var(--canvas-grid)" stroke-width="6"/>` +
+        `<g stroke="var(--canvas-grid)" stroke-width="4" stroke-dasharray="22 16" opacity=".8"><line x1="512" y1="6" x2="512" y2="1018"/><line x1="6" y1="512" x2="1018" y2="512"/><line x1="6" y1="6" x2="1018" y2="1018"/><line x1="1018" y1="6" x2="6" y2="1018"/></g>`;
+    }
+    function gsStrokePath(pts) {
+      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y} l 0.1 0`;
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+        d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+      }
+      const l = pts[pts.length - 1];
+      return d + ` L ${l.x.toFixed(1)} ${l.y.toFixed(1)}`;
+    }
+    function gsUserLayer(color, opacity) {
+      const list = (GS.user[GS.ci] || []).slice();
+      if (GS.drawing) list.push(GS.drawing);
+      return `<g fill="none" stroke="${color}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}">` +
+        list.filter(p => p.length).map(p => `<path d="${gsStrokePath(p)}"/>`).join("") + `</g>`;
+    }
+
+    function gsStageSvg() {
+      let s = `<svg viewBox="0 0 1024 1024" class="w-full h-full" role="img">` + gsGrid();
+      const v = GS.vec;
+      if (GS.revealed[GS.ci] && v) {
+        const tf = GS_TF, n = v.strokes.length;
+        s += `<g transform="translate(${tf.tx} ${tf.ty}) scale(${tf.sx} ${tf.sy})">`;
+        if (GS.anim) {
+          const act = GS.playing && GS.part > 0 && GS.step < n;
+          s += v.strokes.map(d => `<path d="${d}" fill="var(--canvas-grid)" opacity=".45"/>`).join("");
+          for (let i = 0; i < Math.min(GS.step, n); i++) s += `<path d="${v.strokes[i]}" fill="${GS_INK}"/>`;
+          if (act) {
+            const m = v.medians[GS.step], L = gsLen(m);
+            s += `<clipPath id="gsClip"><path d="${v.strokes[GS.step]}"/></clipPath><path d="M ${m.map(p => p.join(",")).join(" L ")}" fill="none" stroke="${GS_ACC}" stroke-width="220" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#gsClip)" stroke-dasharray="${L} ${L}" stroke-dashoffset="${L * (1 - GS.part)}"/>`;
+          }
+          s += `</g>`;
+          for (let i = 0; i < Math.min(GS.step + (act ? 1 : 0), n); i++) {
+            const x = tf.tx + tf.sx * v.medians[i][0][0], y = tf.ty + tf.sy * v.medians[i][0][1];
+            s += `<circle cx="${x}" cy="${y}" r="30" fill="${GS_ACC}" stroke="#fff" stroke-width="5"/><text x="${x}" y="${y + 1}" text-anchor="middle" dominant-baseline="central" font-size="36" font-weight="800" fill="#fff" font-family="Inter,sans-serif">${i + 1}</text>`;
+          }
+        } else {
+          s += v.strokes.map(d => `<path d="${d}" fill="${GS_ACC}" opacity=".45"/>`).join("") + `</g>`;
+          s += gsUserLayer("#F59E0B", 0.85);
+        }
+      } else {
+        s += gsUserLayer("var(--accent-emerald)", 1);
+      }
+      return s + `</svg>`;
+    }
+
+    function gsRender() {
+      const stage = gsEl("gsStage");
+      stage.innerHTML = gsStageSvg();
+      const rev = !!GS.revealed[GS.ci];
+      const n = (GS.user[GS.ci] || []).length;
+      gsEl("gsActions").style.display = rev ? "none" : "";
+      gsEl("gsRevealActions").style.display = rev ? "" : "none";
+      gsEl("gsHint").style.display = rev ? "none" : "";
+      gsEl("gsCount").textContent = rev ? "" : `${tr("Goresan", "Strokes", "Striche")}: ${n}` + (GS.vec ? ` / ${GS.vec.strokes.length}` : "");
+      gsEl("gsStage").style.touchAction = rev ? "auto" : "none";
+    }
+
+    /* ---------- menggambar ---------- */
+    function gsPoint(e) {
+      const r = gsEl("gsStage").getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width * 1024, y: (e.clientY - r.top) / r.height * 1024 };
+    }
+    function gsDown(e) {
+      if (GS.revealed[GS.ci] || GS.pid !== null) return;
+      e.preventDefault();
+      GS.pid = e.pointerId;
+      try { gsEl("gsStage").setPointerCapture(e.pointerId); } catch (_) {}
+      GS.drawing = [gsPoint(e)];
+      gsRender();
+    }
+    function gsMove(e) {
+      if (GS.pid !== e.pointerId || !GS.drawing) return;
+      e.preventDefault();
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      (evs.length ? evs : [e]).forEach(ev => {
+        const p = gsPoint(ev), l = GS.drawing[GS.drawing.length - 1];
+        if (Math.hypot(p.x - l.x, p.y - l.y) > 3) GS.drawing.push(p);
+      });
+      gsRender();
+    }
+    function gsUp(e) {
+      if (GS.pid !== e.pointerId) return;
+      GS.pid = null;
+      if (GS.drawing && GS.drawing.length) (GS.user[GS.ci] = GS.user[GS.ci] || []).push(GS.drawing);
+      GS.drawing = null;
+      gsRender();
+    }
+    function gsUndo() { const u = GS.user[GS.ci]; if (u && u.length) { u.pop(); gsRender(); } }
+    function gsClear() { GS.user[GS.ci] = []; gsRender(); }
+
+    /* ---------- cek & nilai ---------- */
+    function gsCheck() {
+      const u = GS.user[GS.ci] || [];
+      if (!u.length) { showToast(tr("Tulis dulu dari ingatanmu", "Write something from memory first", "Schreibe zuerst etwas aus dem Gedächtnis")); return; }
+      if (!GS.vec) return;
+      let msg;
+      if (GS.vec.isFallback) {
+        GS.score[GS.ci] = null;
+        msg = tr("Data goresan huruf ini tidak bisa dimuat (offline), jadi belum bisa dinilai.", "Stroke data could not be loaded (offline), so it can't be graded.", "Strichdaten nicht ladbar (offline), keine Bewertung möglich.");
+      } else {
+        const user = u.map(p => p.map(q => ({ x: q.x / 1024, y: q.y / 1024 })));
+        const ref = GS.vec.medians.map(m => m.map(p => mapHanziPoint(p, 1)));
+        const sc = Math.round(scoreCharacter(user, ref, 0));
+        GS.score[GS.ci] = sc;
+        const label = sc >= 80 ? tr("Bagus!", "Great!", "Super!") : sc >= 60 ? tr("Lumayan", "Not bad", "Ganz gut") : tr("Coba lagi", "Try again", "Nochmal");
+        msg = `${label} ${tr("Nilai", "Score", "Note")}: ${sc}/100 · ${tr("goresanmu", "your strokes", "deine Striche")}: ${u.length}, ${tr("seharusnya", "expected", "erwartet")}: ${GS.vec.strokes.length}`;
+      }
+      GS.revealed[GS.ci] = true; GS.anim = false;
+      const w = HSK1_VOCAB[GS.idx];
+      gsEl("gsResult").innerHTML = `<span class="hanzi-font text-3xl font-bold mr-2" style="color:var(--text-main)">${GS.chars[GS.ci]}</span> ${msg}<div class="text-xs font-semibold mt-1" style="color:var(--text-muted)">${tr("Hijau = huruf benar, oranye = tulisanmu", "Green = correct character, orange = your writing", "Grün = richtiges Zeichen, orange = deine Schrift")} · ${w.hanzi}</div>`;
+      gsSelectCharKeep();
+    }
+    function gsSelectCharKeep() {
+      GS.chars.forEach((_, k) => { const b = gsEl("gsChar" + k); if (b) b.textContent = (GS.score[k] != null ? "✓ " : "") + (k + 1); });
+      gsRender();
+    }
+    function gsRetry() {
+      gsStop();
+      GS.user[GS.ci] = []; GS.revealed[GS.ci] = false; GS.anim = false; GS.score[GS.ci] = null;
+      gsEl("gsResult").textContent = "";
+      gsSelectCharKeep();
+    }
+
+    /* ---------- animasi urutan goresan (setelah dicek) ---------- */
+    function gsFrame(t) {
+      if (!GS.playing) return;
+      const v = GS.vec, n = v.strokes.length;
+      const dt = Math.min(64, t - (GS.last || t));
+      GS.last = t;
+      if (t >= GS.gapUntil) {
+        const L = gsLen(v.medians[GS.step]);
+        GS.part += dt / (Math.max(380, Math.min(1200, L * 1.15)) / GS.speed);
+        if (GS.part >= 1) {
+          GS.step++; GS.part = 0; GS.gapUntil = t + 260 / GS.speed;
+          if (GS.step >= n) { gsStop(); gsApplyLabels(); gsRender(); return; }
+        }
+      }
+      gsRender();
+      GS.raf = requestAnimationFrame(gsFrame);
+    }
+    function gsTogglePlay() {
+      if (!GS.vec || !GS.revealed[GS.ci]) return;
+      if (GS.playing) { gsStop(); gsApplyLabels(); gsRender(); return; }
+      GS.anim = true; GS.step = 0; GS.part = 0; GS.last = 0; GS.gapUntil = 0; GS.playing = true;
+      gsApplyLabels();
+      GS.raf = requestAnimationFrame(gsFrame);
+    }
+
+    /* ---------- navigasi kata ---------- */
+    function gsNavWord(d) {
+      GS.idx = (GS.idx + d + HSK1_VOCAB.length) % HSK1_VOCAB.length;
+      gsLoadWord();
+    }
+    function gsJumpTo(val) {
+      const n = parseInt(val, 10);
+      if (!isNaN(n) && n >= 1 && n <= HSK1_VOCAB.length) { GS.idx = n - 1; gsLoadWord(); }
+    }
+    function gsRandomWord() {
+      const L = LEVELS[levelOf(HSK1_VOCAB[GS.idx].id) - 1];
+      GS.idx = L.min - 1 + Math.floor(Math.random() * (L.max - L.min + 1));
+      gsLoadWord();
+    }
   </script>
 </body>
 </html>
