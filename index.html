@@ -13202,6 +13202,7 @@ const HSK1_RAW = [
           w.hanzi.includes(query) ||
           w.pinyin.toLowerCase().includes(query) ||
           plainPinyin.includes(query) ||
+          plainPinyin.replace(/\s+/g, "").includes(query.replace(/\s+/g, "")) ||
           w.idMeaning.toLowerCase().includes(query) ||
           (w.de || "").toLowerCase().includes(query) ||
           w.en.toLowerCase().includes(query)
@@ -13372,6 +13373,7 @@ const HSK1_RAW = [
         if (String(w.id) === q || w.hanzi === q || py === pq || meanings.includes(bare)) rank = 0;
         else if (w.hanzi.includes(q) || py.startsWith(pq) || meanings.some(m => m.startsWith(bare))) rank = 1;
         else if (meanings.some(m => m.split(/[\s()]+/).some(x => x.startsWith(bare)))) rank = 2;
+        else if (py.includes(pq) || w.pinyin.toLowerCase().includes(q) || (bare.length >= 2 && meanings.some(m => m.includes(bare)))) rank = 3;
         return { w, idx, rank };
       }).filter(h => h.rank < 9).sort((a, b) => a.rank - b.rank || a.idx - b.idx);
     }
@@ -13382,8 +13384,11 @@ const HSK1_RAW = [
       wordSearchHits = findWords(input.value);
       wordSearchActive = 0;
       list.hidden = !input.value.trim();
+      const totalHits = wordSearchHits.length;
+      wordSearchHits = wordSearchHits.slice(0, 100);
+      const moreNote = totalHits > 100 ? `<div class="empty">${tr("Menampilkan 100 dari", "Showing 100 of", "Zeige 100 von")} ${totalHits} ${tr("hasil — persempit pencarian", "results — narrow your search", "Treffern — Suche eingrenzen")}</div>` : "";
       list.innerHTML = wordSearchHits.length
-        ? wordSearchHits.map((h, i) => `<button type="button" role="option" aria-selected="${i === 0}" onmousedown="event.preventDefault()" onclick="pickWordSearch(${i})"><b>#${h.w.id} ${h.w.hanzi}</b> <small>HSK ${lvLabel(levelOf(h.w.id))}</small> (${h.w.pinyin}) — ${meaningOf(h.w)}</button>`).join("")
+        ? wordSearchHits.map((h, i) => `<button type="button" role="option" aria-selected="${i === 0}" onmousedown="event.preventDefault()" onclick="pickWordSearch(${i})"><b>#${h.w.id} ${h.w.hanzi}</b> <small>HSK ${lvLabel(levelOf(h.w.id))}</small> (${h.w.pinyin}) — ${meaningOf(h.w)}</button>`).join("") + moreNote
         : `<div class="empty">${tr("Kata tidak ditemukan", "No words found", "Keine Wörter gefunden")}</div>`;
     }
 
