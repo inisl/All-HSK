@@ -13568,7 +13568,7 @@ const HSK1_RAW = [
       set("gsBtnNext", tr("Kata berikutnya", "Next word", "Nächstes Wort"));
       set("gsBtnPlay", GS.playing ? tr("Jeda", "Pause", "Pause") : tr("Putar urutan goresan", "Play stroke order", "Strichfolge abspielen"));
       set("gsBtnRetry", tr("Coba lagi", "Try again", "Nochmal"));
-      set("gsHint", tr("Tulis hanzi dari arti & pinyin di atas, lalu tekan Cek.", "Write the hanzi from the meaning & pinyin above, then press Check.", "Schreibe das Hanzi nach Bedeutung & Pinyin oben, dann auf Prüfen tippen."));
+      set("gsHint", tr("Tulis hanzi dari ingatan di papan, lalu tekan Cek.", "Write the hanzi from memory on the board, then press Check.", "Schreibe das Hanzi aus dem Gedächtnis aufs Brett, dann auf Prüfen tippen."));
     }
 
     function gsStop() {
@@ -13585,11 +13585,7 @@ const HSK1_RAW = [
       GS.chars = extractHanziChars(w.hanzi);
       GS.user = {}; GS.score = {}; GS.revealed = {}; GS.drawing = null;
       GS.vecs = {};
-      gsEl("gsWordInfo").innerHTML =
-        `<div class="text-[11px] font-bold" style="color:var(--text-soft)">#${w.id} · HSK ${lvLabel(levelOf(w.id))} · ${formatPos(w.pos)}</div>` +
-        `<div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-0.5">${w.pinyin}</div>` +
-        `<div class="text-sm font-semibold mt-0.5">${meaningOf(w)}</div>` +
-        `<div class="text-xs mt-0.5" style="color:var(--text-muted)">${meaningAlt(w)}</div>`;
+      gsEl("gsWordInfo").innerHTML = "";
       gsEl("gsJump").value = w.id;
       gsEl("gsCharTabs").innerHTML = GS.chars.length > 1
         ? GS.chars.map((c, i) => `<button type="button" onclick="gsSelectChar(${i})" id="gsChar${i}" class="px-4 py-1.5 rounded-xl text-sm font-extrabold border theme-subtle">${i + 1}</button>`).join("")
